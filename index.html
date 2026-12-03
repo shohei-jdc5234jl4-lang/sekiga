@@ -18,12 +18,13 @@
    COLOUR/TYPE: 白地・黒板の深緑・男子は藍・女子は紅・選択はチョーク黄 / Zen Maru Gothic
    LAYOUT: 小さな見出しと操作 → 盤面 → 未配置トレイ → 名簿・保存 */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f6f3,#101412);--card:light-dark(#fff,#1a201d);--ink:light-dark(#17201b,#e8eee9);--mute:light-dark(#5b6861,#9aa7a0);--line:light-dark(#d9e0db,#2d3732);
+--bg:light-dark(#f4f6f3,#15191b);--card:light-dark(#fff,#20272a);--ink:light-dark(#17201b,#f3f6f4);--mute:light-dark(#5b6861,#bac5bf);--line:light-dark(#d9e0db,#46524c);
 --board:light-dark(#1f4a37,#1d4433);--chalk:#f5f2e8;--gl:light-dark(#1f4a37,#9fd3b6);
---m:light-dark(#2a5cc4,#7da6f3);--mbg:light-dark(#e6eefd,#1b2944);
---f:light-dark(#cf3863,#f283a2);--fbg:light-dark(#fde7ee,#43202b);
---x:light-dark(#66716b,#a5afa9);--xbg:light-dark(#eceeec,#262d29);--sel:#f0bd22}
+--m:light-dark(#2a5cc4,#a9c6ff);--mbg:light-dark(#e6eefd,#28477e);
+--f:light-dark(#cf3863,#ffb0c6);--fbg:light-dark(#fde7ee,#74304a);
+--x:light-dark(#66716b,#c4ccc7);--xbg:light-dark(#eceeec,#353d3a);--sel:#f0bd22}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.tops{display:flex;flex-wrap:wrap;gap:8px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
 .seat,.chip{-webkit-touch-callout:none}
@@ -117,8 +118,13 @@ textarea{height:130px;padding:10px;resize:vertical;line-height:1.5}
 <div class="wrap">
   <header class="top">
     <div class="ttl"><h1>席替えボード</h1><input class="cls" id="cls" aria-label="クラス名" placeholder="クラス名"></div>
-    <div class="seg" id="view" role="group" aria-label="視点">
-      <button data-v="student">生徒から見る</button><button data-v="teacher">教師から見る</button>
+    <div class="tops">
+      <div class="seg" id="view" role="group" aria-label="視点">
+        <button data-v="student">生徒から見る</button><button data-v="teacher">教師から見る</button>
+      </div>
+      <div class="seg" id="theme" role="group" aria-label="画面の色">
+        <button data-t="light">ライト</button><button data-t="dark">ダーク</button><button data-t="auto">自動</button>
+      </div>
     </div>
   </header>
 
@@ -190,6 +196,10 @@ function valid(o){return o&&Array.isArray(o.students)&&o.cols>0&&o.rows>0&&typeo
 let st;
 try{const o=JSON.parse(localStorage.getItem(KEY));st=valid(o)?o:fresh()}catch(e){st=fresh()}
 let mode='move',sel=null,hist=[],drag=null,armed=null;
+const TKEY='sekigae-theme';let theme='light';try{theme=localStorage.getItem(TKEY)||'light'}catch(e){}
+function applyTheme(){document.documentElement.dataset.theme=theme;document.querySelectorAll('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.t===theme));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'#15191b':'#1f4a37'}
+applyTheme();
+$('#theme').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;theme=b.dataset.t;try{localStorage.setItem(TKEY,theme)}catch(err){}applyTheme()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()};
 const byId=()=>Object.fromEntries(st.students.map(s=>[s.id,s]));
