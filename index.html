@@ -445,11 +445,11 @@ function flip(update){
   const first={};document.querySelectorAll('#grid .seat[data-k]').forEach(e=>first[e.dataset.k]=e.getBoundingClientRect());
   const fx=['#room .chalk','#room .desk'].map(q=>[q,document.querySelector(q).getBoundingClientRect()]);
   update();
-  const ease='cubic-bezier(.25,.8,.25,1)';
+  const ease='cubic-bezier(.45,.05,.25,1)',dur=1100;
   document.querySelectorAll('#grid .seat[data-k]').forEach(e=>{const f=first[e.dataset.k];if(!f)return;const l=e.getBoundingClientRect(),dx=f.left-l.left,dy=f.top-l.top;if(!dx&&!dy)return;
-    const d=Math.min(Math.hypot(dx,dy)/6,160);e.animate([{transform:`translate(${dx}px,${dy}px)`,zIndex:2},{transform:'none',zIndex:2}],{duration:650,easing:ease,delay:d})});
-  fx.forEach(([q,f])=>{const e=document.querySelector(q),dy=f.top-e.getBoundingClientRect().top;if(dy)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:650,easing:ease})});
-  document.querySelectorAll('#grid .vg,#grid .hg,#grid .xg').forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:300,delay:700,fill:'backwards'}));
+    const d=Math.min(Math.hypot(dx,dy)/5,220);e.animate([{transform:`translate(${dx}px,${dy}px)`,zIndex:2},{transform:'none',zIndex:2}],{duration:dur,easing:ease,delay:d,fill:'backwards'})});
+  fx.forEach(([q,f])=>{const e=document.querySelector(q),dy=f.top-e.getBoundingClientRect().top;if(dy)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:dur,easing:ease})});
+  document.querySelectorAll('#grid .vg,#grid .hg,#grid .xg').forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:450,delay:dur+150,fill:'backwards'}));
 }
 $('#view').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===st.view)return;flip(()=>{st.view=b.dataset.v;sel=null;save();render()})};
 $('#mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;sel=null;render()}};
