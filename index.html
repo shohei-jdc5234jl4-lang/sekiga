@@ -81,7 +81,7 @@ h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:900;lett
 .hg::after{left:-1px;right:-1px;top:50%;margin-top:-1.5px;border-top:3px solid transparent}
 .vg.on::after{border-left-color:var(--gl)}.hg.on::after{border-top-color:var(--gl)}
 .grid:not(.grp) .vg,.grid:not(.grp) .hg{pointer-events:none}
-.grid.grp .vg,.grid.grp .hg{cursor:pointer;border-radius:6px;background:color-mix(in srgb,var(--gl) 8%,transparent)}
+.grid.grp .vg,.grid.grp .hg{touch-action:none;cursor:crosshair;border-radius:6px;background:color-mix(in srgb,var(--gl) 8%,transparent)}
 .grid.grp .vg:hover,.grid.grp .hg:hover{background:color-mix(in srgb,var(--gl) 22%,transparent)}
 .grid.grp .vg:not(.on)::after{border-left-color:color-mix(in srgb,var(--gl) 30%,transparent)}
 .grid.grp .hg:not(.on)::after{border-top-color:color-mix(in srgb,var(--gl) 30%,transparent)}
@@ -349,7 +349,7 @@ function render(){
   const cnt=g=>st.students.filter(s=>s.g===g).length;
   let usable=0;for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(!st.off[r+','+c])usable++;
   $('#stats').innerHTML=`<span><i class="dot" style="background:var(--m)"></i>男子 ${cnt('m')}</span><span><i class="dot" style="background:var(--f)"></i>女子 ${cnt('f')}</span>${cnt('x')?`<span><i class="dot" style="background:var(--x)"></i>未設定 ${cnt('x')}</span>`:''}<span>計 ${st.students.length}名</span><span>使える席 ${usable}</span><span>未配置 ${un.length}</span>${usable<st.students.length?'<span style="color:var(--f);font-weight:700">席が足りません</span>':''}`;
-  $('#hint').textContent={move:'生徒を押さえたまま別の席へ動かすと入れ替わります。タップで選んで、もう一度別の席をタップしても移動できます。',group:(lineMode==='seg'?'席と席のすき間をタップすると、その1マス分だけ区切り線を引いたり消したりできます。':'席と席のすき間をタップすると、その列（または行）全体に区切り線を引いたり消したりできます。')+'席をタップすると、その班の番号を付けられます。',lock:'席をタップすると固定／解除。固定した席はランダム席替えで動きません。',off:'席をタップすると「使わない席」に切り替わります。座っていた生徒は未配置に戻ります。'}[mode];
+  $('#hint').textContent={move:'生徒を押さえたまま別の席へ動かすと入れ替わります。タップで選んで、もう一度別の席をタップしても移動できます。',group:(lineMode==='seg'?'席と席のすき間をタップ、または押したままなぞると区切り線を引けます（線の上から始めると消せます）。':'すき間をタップ、またはなぞると、その列（または行）全体に区切り線を引いたり消したりできます。')+'席をタップすると、その班の番号を付けられます。',lock:'席をタップすると固定／解除。固定した席はランダム席替えで動きません。',off:'席をタップすると「使わない席」に切り替わります。座っていた生徒は未配置に戻ります。'}[mode];
   $('#sampleNote').hidden=!st.sample;
 }
 
@@ -414,15 +414,28 @@ function endDrag(e,cancel){
 document.addEventListener('pointerup',e=>endDrag(e,false));
 document.addEventListener('pointercancel',e=>endDrag(e,true));
 $('#tray').addEventListener('click',e=>{if(!e.target.closest('.chip')&&sel&&sel.t==='seat'){const a=sel;sel=null;drop(a,{t:'tray'});render()}});
-$('#grid').addEventListener('click',e=>{
-  if(mode!=='group')return;
-  const el=e.target.closest('[data-w]');if(!el)return;
-  const k=el.dataset.w,[r,c,o]=k.split(','),on=!st.walls[k];snap();
-  const set=kk=>{if(on)st.walls[kk]=1;else delete st.walls[kk]};
+// 班の区切り：押したままなぞると続けて引ける（線の上から始めると消しゴム）
+let wdrag=null;
+function applyWall(k){
+  if(wdrag.done.has(k))return false;wdrag.done.add(k);
+  const [r,c,o]=k.split(','),set=kk=>{if(wdrag.on)st.walls[kk]=1;else delete st.walls[kk]};
   if(lineMode==='line'){if(o==='v')for(let y=0;y<st.rows;y++)set(wk(y,c,'v'));else for(let x=0;x<st.cols;x++)set(wk(r,x,'h'))}
   else set(k);
-  commit();
+  return true;
+}
+$('#grid').addEventListener('pointerdown',e=>{
+  if(mode!=='group'||e.button>0)return;const el=e.target.closest('[data-w]');if(!el)return;
+  e.preventDefault();snap();const k=el.dataset.w;
+  wdrag={on:!st.walls[k],done:new Set(),x:e.clientX,y:e.clientY};applyWall(k);render();
 });
+document.addEventListener('pointermove',e=>{
+  if(!wdrag)return;e.preventDefault();
+  const dx=e.clientX-wdrag.x,dy=e.clientY-wdrag.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/5));let ch=false;
+  for(let i=1;i<=n;i++){const el=document.elementFromPoint(wdrag.x+dx*i/n,wdrag.y+dy*i/n),w=el&&el.closest('#grid [data-w]');if(w&&applyWall(w.dataset.w))ch=true}
+  wdrag.x=e.clientX;wdrag.y=e.clientY;if(ch)render();
+},{passive:false});
+const endW=()=>{if(!wdrag)return;wdrag=null;commit()};
+document.addEventListener('pointerup',endW);document.addEventListener('pointercancel',endW);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sel){sel=null;render()}
   if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.target.closest('input,textarea')){e.preventDefault();undo()}
