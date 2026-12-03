@@ -1,6 +1,6 @@
 // 席替えボード Service Worker
 // 更新したときは VERSION の数字を上げると、端末側のキャッシュが入れ替わります。
-const VERSION = 'sekigae-v3';
+const VERSION = 'sekigae-v4';
 const CORE = [
   './',
   './index.html',

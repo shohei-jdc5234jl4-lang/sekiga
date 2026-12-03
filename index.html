@@ -110,9 +110,19 @@ h2{font-size:20px;margin:0 0 8px;font-weight:900}
 textarea{height:130px;padding:10px;resize:vertical;line-height:1.5}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;padding:6px 0;align-items:flex-end}
+.box{display:flex;flex-direction:column;gap:4px}.box .in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cap{font-size:13px;color:var(--mute);font-weight:700;padding-left:4px}
+.outbox{display:inline-flex;gap:8px}html.is-app .outbox{display:inline-flex}
+.menu{position:relative}.menu summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer}.menu summary::-webkit-details-marker{display:none}
+.menu .pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px;width:max-content;max-width:min(320px,86vw)}
+.menu .pop .btn{text-align:left;width:100%}.menu .pop .note{margin:2px 4px 0;max-width:260px}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(10,16,13,.45);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:18px;padding:20px;width:min(420px,100%);display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mbox input{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:20px;font-weight:700}
 .sel{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-weight:700;font-size:15px}
 .ordbox{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
-.gtools{display:none;flex-wrap:wrap;gap:8px;align-items:center}.gtools.show{display:inline-flex}
+.gtools{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0}.gtools.show{display:flex}
 .gstats{margin-top:0}.gstats b{color:var(--ink)}
 .xg{position:relative;pointer-events:none}.xg i{position:absolute;background:var(--gl)}.xg .l{left:-1px;right:calc(50% - 1.5px);top:50%;height:3px;margin-top:-1.5px}.xg .r{right:-1px;left:calc(50% - 1.5px);top:50%;height:3px;margin-top:-1.5px}.xg .t{top:-1px;bottom:calc(50% - 1.5px);left:50%;width:3px;margin-left:-1.5px}.xg .b{bottom:-1px;top:calc(50% - 1.5px);left:50%;width:3px;margin-left:-1.5px}
 .desk-only{display:none}html.is-app .desk-only{display:revert}html.is-app .web-only{display:none}
@@ -137,29 +147,36 @@ textarea{height:130px;padding:10px;resize:vertical;line-height:1.5}
       <div class="seg" id="view" role="group" aria-label="視点">
         <button data-v="student">生徒から見る</button><button data-v="teacher">教師から見る</button>
       </div>
-      <div class="seg" id="theme" role="group" aria-label="画面の色">
-        <button data-t="light">ライト</button><button data-t="dark">ダーク</button><button data-t="auto">自動</button>
-      </div>
+      <button class="btn" id="undo">元に戻す</button>
+      <span class="outbox desk-only"><button class="btn" id="toPng">画像で保存</button><button class="btn" id="toXlsx">Excelで保存</button></span>
     </div>
   </header>
 
-  <div class="tools">
-    <div class="step"><span>列（横）</span><button data-step="cols" data-d="-1" aria-label="列を減らす">−</button><b id="nCols"></b><button data-step="cols" data-d="1" aria-label="列を増やす">＋</button></div>
-    <div class="step"><span>行（前後）</span><button data-step="rows" data-d="-1" aria-label="行を減らす">−</button><b id="nRows"></b><button data-step="rows" data-d="1" aria-label="行を増やす">＋</button></div>
-    <div class="seg" id="mode" role="group" aria-label="操作モード">
-      <button data-m="move">移動</button><button data-m="group">班の区切り</button><button data-m="lock">固定</button><button data-m="off">使わない席</button>
-    </div>
-    <span class="gtools" id="gtools"><span class="seg" id="lineMode" role="group" aria-label="区切りの引き方"><button data-l="seg">1マスずつ</button><button data-l="line">列・行まるごと</button></span><button class="btn" id="wallClear">区切りを全部消す</button></span>
+  <div class="bar">
+    <div class="box"><span class="cap">教室の形</span><div class="in">
+      <div class="step"><span>列（横）</span><button data-step="cols" data-d="-1" aria-label="列を減らす">−</button><b id="nCols"></b><button data-step="cols" data-d="1" aria-label="列を増やす">＋</button></div>
+      <div class="step"><span>行（前後）</span><button data-step="rows" data-d="-1" aria-label="行を減らす">−</button><b id="nRows"></b><button data-step="rows" data-d="1" aria-label="行を増やす">＋</button></div>
+    </div></div>
+    <div class="box"><span class="cap">タップしたときの操作</span><div class="in">
+      <div class="seg" id="mode" role="group" aria-label="操作モード">
+        <button data-m="move">移動</button><button data-m="group">班の区切り</button><button data-m="lock">固定</button><button data-m="off">使わない席</button>
+      </div>
+    </div></div>
   </div>
-  <div class="tools">
-    <button class="btn pri" id="shuffle">ランダム席替え</button>
-    <label class="chk"><input type="checkbox" id="alt">男女を市松に</label>
-    <span class="ordbox"><button class="btn" id="order">出席番号順に並べる</button><select class="sel" id="oDir" aria-label="並べる向き"><option value="row">横に並べる</option><option value="col">縦に並べる</option></select><select class="sel" id="oFrom" aria-label="始める側"><option value="left">画面の左から</option><option value="right">画面の右から</option></select></span>
-    <button class="btn" id="clear">全員を外す</button>
-    <button class="btn" id="resetRules">区切り・固定などを解除</button>
-    <button class="btn" id="undo">元に戻す</button>
-    <button class="btn desk-only" id="toPng">画像で保存</button>
-    <button class="btn desk-only" id="toXlsx">Excelで保存</button>
+  <div class="gtools" id="gtools"><span class="seg" id="lineMode" role="group" aria-label="区切りの引き方"><button data-l="seg">1マスずつ</button><button data-l="line">列・行まるごと</button></span><button class="btn" id="gRenum">班の番号を自動に戻す</button><button class="btn" id="wallClear">区切りを全部消す</button></div>
+  <div class="bar">
+    <div class="box"><span class="cap">席替え</span><div class="in">
+      <button class="btn pri" id="shuffle">ランダム席替え</button>
+      <label class="chk"><input type="checkbox" id="alt">男女を市松に</label>
+    </div></div>
+    <div class="box"><span class="cap">出席番号順</span><div class="in">
+      <button class="btn" id="order">並べる</button><select class="sel" id="oDir" aria-label="並べる向き"><option value="row">横に並べる</option><option value="col">縦に並べる</option></select><select class="sel" id="oFrom" aria-label="始める側"><option value="left">画面の左から</option><option value="right">画面の右から</option></select>
+    </div></div>
+    <div class="box"><span class="cap">片付け</span><div class="in">
+      <details class="menu" id="resetMenu"><summary class="btn">リセット<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+        <div class="pop"><button class="btn" id="clear">全員を席から外す</button><button class="btn" id="resetRules">区切り・固定などを解除</button><p class="note">どちらも名簿はそのままです。「元に戻す」で取り消せます。</p></div>
+      </details>
+    </div></div>
   </div>
   <p class="hint" id="hint"></p>
 
@@ -210,9 +227,16 @@ textarea{height:130px;padding:10px;resize:vertical;line-height:1.5}
         <div class="row"><button class="btn" id="exp">書き出してコピー</button><button class="btn" id="imp">貼り付けた内容を読み込む</button></div>
       </div>
       <div class="row"><button class="btn" id="reset">今の配置をサンプルに戻す</button></div>
+      <h2 style="margin-top:22px">画面の色</h2>
+      <div class="seg" id="theme" role="group" aria-label="画面の色"><button data-t="light">ライト</button><button data-t="dark">ダーク</button><button data-t="auto">自動</button></div>
     </section>
   </div>
 </div>
+<div class="modal" id="gModal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="gmTitle">
+  <h2 id="gmTitle">班の番号</h2><p class="note" id="gmInfo"></p>
+  <label class="note" for="gmIn">番号や名前（例：3、A、窓側）</label><input id="gmIn" maxlength="8" autocomplete="off">
+  <div class="row"><button class="btn pri" id="gmOk">決定</button><button class="btn" id="gmAuto">自動の番号に戻す</button><button class="btn" id="gmCancel">やめる</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -234,24 +258,28 @@ function fix(o){
   if(!o.walls||typeof o.walls!=='object'){o.walls={};(o.vdiv||[]).forEach(b=>{for(let r=0;r<o.rows;r++)o.walls[wk(r,b,'v')]=1});(o.hdiv||[]).forEach(b=>{for(let c=0;c<o.cols;c++)o.walls[wk(b,c,'h')]=1})}
   delete o.vdiv;delete o.hdiv;
   if(!o.order)o.order={dir:'row',from:'left'};
+  if(!o.gnames||typeof o.gnames!=='object')o.gnames={};
   return o;
 }
 function valid(o){return o&&Array.isArray(o.students)&&o.cols>0&&o.rows>0&&typeof o.seats==='object'}
 // 班＝区切りで囲まれた席のまとまり（前から・左から順に番号）
 function groupMap(){
-  const m={},W=st.walls||{};if(!Object.keys(W).length)return{map:m,count:0};
+  const m={},anc={},lab={},W=st.walls||{};if(!Object.keys(W).length)return{map:m,count:0,anc,lab,order:[]};
   const R=st.rows,C=st.cols;let n=0;
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){
-    const k=r+','+c;if(st.off[k]||m[k])continue;n++;const stack=[[r,c]];m[k]=n;
+    const k=r+','+c;if(st.off[k]||m[k])continue;n++;anc[n]=k;const stack=[[r,c]];m[k]=n;
     while(stack.length){const [y,x]=stack.pop();
       const nb=[[y,x+1,!W[wk(y,x,'v')]],[y,x-1,!W[wk(y,x-1,'v')]],[y+1,x,!W[wk(y,x,'h')]],[y-1,x,!W[wk(y-1,x,'h')]]];
       for(const [yy,xx,open] of nb){if(!open||yy<0||xx<0||yy>=R||xx>=C)continue;const kk=yy+','+xx;if(st.off[kk]||m[kk])continue;m[kk]=n;stack.push([yy,xx])}}
   }
-  return{map:m,count:n};
+  // 班の名前：こちらで付けた番号があればそれを使い、なければ前から・左から順の番号
+  for(let j=1;j<=n;j++){const g=(st.gnames||{})[anc[j]];lab[j]=g?String(g):String(j)}
+  const order=Array.from({length:n},(_,j)=>j+1).sort((a,b)=>{const x=lab[a],y=lab[b],nx=+x,ny=+y;return(!isNaN(nx)&&!isNaN(ny))?nx-ny:x.localeCompare(y,'ja',{numeric:true})});
+  return{map:m,count:n,anc,lab,order};
 }
 // 画面上の並び（教師視点は上下左右が反転）と、区切りの対応
-function dispWalls(){
-  const R=st.rows,C=st.cols,T=st.view==='teacher',W=st.walls;
+function dispWalls(T=st.view==='teacher'){
+  const R=st.rows,C=st.cols,W=st.walls;
   const v=[],h=[];
   for(let dr=0;dr<R;dr++){v[dr]=[];const r=T?R-1-dr:dr;for(let dc=0;dc<C-1;dc++){const c=T?C-2-dc:dc;v[dr][dc]={k:wk(r,c,'v'),on:!!W[wk(r,c,'v')]}}}
   for(let dr=0;dr<R-1;dr++){h[dr]=[];const r=T?R-2-dr:dr;for(let dc=0;dc<C;dc++){const c=T?C-1-dc:dc;h[dr][dc]={k:wk(r,c,'h'),on:!!W[wk(r,c,'h')]}}}
@@ -291,7 +319,7 @@ function render(){
   const seen=new Set();let h='',i=0;
   for(let dr=0;dr<R;dr++)for(let dc=0;dc<C;dc++){
     const r=T?R-1-dr:dr,c=T?C-1-dc:dc,k=r+','+c,pos=`grid-row:${dr*2+1};grid-column:${dc*2+1};--i:${i++}`;
-    const gn=GM.map[k];let gb='';if(gn&&!seen.has(gn)){seen.add(gn);gb=`<span class="gb">${gn}班</span>`}
+    const gn=GM.map[k];let gb='';if(gn&&!seen.has(gn)){seen.add(gn);gb=`<span class="gb">${esc(GM.lab[gn])}班</span>`}
     if(st.off[k]){h+=`<div class="seat off" data-k="${k}" style="${pos}">使わない</div>`;continue}
     const s=ids[st.seats[k]],lk=st.locked[k]?'<svg class="lk" viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z"/></svg>':'';
     const cl=['seat',s?s.g:'empty',st.locked[k]?'lock':'',sel&&sel.t==='seat'&&sel.k===k?'sel':''].join(' ');
@@ -310,7 +338,8 @@ function render(){
   $('#gtools').classList.toggle('show',grp);document.querySelectorAll('#lineMode button').forEach(b=>b.classList.toggle('on',b.dataset.l===lineMode));
   $('#oDir').value=st.order.dir;$('#oFrom').value=st.order.from;
   if(GM.count){const cn={};for(const k in GM.map){const id=st.seats[k];if(!id||!ids[id])continue;const n=GM.map[k];cn[n]=cn[n]||{t:0,m:0,f:0};cn[n].t++;cn[n][ids[id].g]=(cn[n][ids[id].g]||0)+1}
-    $('#gstats').innerHTML='<span>班の人数</span>'+Array.from({length:GM.count},(_,j)=>{const c=cn[j+1]||{t:0,m:0,f:0};return `<span><b>${j+1}班</b> ${c.t}名（男${c.m||0}・女${c.f||0}）</span>`}).join('')}
+    const labs=GM.order.map(n=>GM.lab[n]),dup=labs.some((x,i)=>labs.indexOf(x)!==i);
+    $('#gstats').innerHTML='<span>班の人数</span>'+GM.order.map(n=>{const c=cn[n]||{t:0,m:0,f:0};return `<span><b>${esc(GM.lab[n])}班</b> ${c.t}名（男${c.m||0}・女${c.f||0}）</span>`}).join('')+(dup?'<span style="color:var(--f);font-weight:700">同じ番号の班があります</span>':'')}
   else $('#gstats').innerHTML='';
   $('#alt').checked=!!st.alt;$('#undo').disabled=!hist.length;
   if(document.activeElement!==$('#cls'))$('#cls').value=st.title||'';
@@ -320,7 +349,7 @@ function render(){
   const cnt=g=>st.students.filter(s=>s.g===g).length;
   let usable=0;for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(!st.off[r+','+c])usable++;
   $('#stats').innerHTML=`<span><i class="dot" style="background:var(--m)"></i>男子 ${cnt('m')}</span><span><i class="dot" style="background:var(--f)"></i>女子 ${cnt('f')}</span>${cnt('x')?`<span><i class="dot" style="background:var(--x)"></i>未設定 ${cnt('x')}</span>`:''}<span>計 ${st.students.length}名</span><span>使える席 ${usable}</span><span>未配置 ${un.length}</span>${usable<st.students.length?'<span style="color:var(--f);font-weight:700">席が足りません</span>':''}`;
-  $('#hint').textContent={move:'生徒を押さえたまま別の席へ動かすと入れ替わります。タップで選んで、もう一度別の席をタップしても移動できます。',group:lineMode==='seg'?'席と席のすき間をタップすると、その1マス分だけ区切り線を引いたり消したりできます。3人班など形のそろわない班も作れます。':'席と席のすき間をタップすると、その列（または行）全体に区切り線を引いたり消したりできます。',lock:'席をタップすると固定／解除。固定した席はランダム席替えで動きません。',off:'席をタップすると「使わない席」に切り替わります。座っていた生徒は未配置に戻ります。'}[mode];
+  $('#hint').textContent={move:'生徒を押さえたまま別の席へ動かすと入れ替わります。タップで選んで、もう一度別の席をタップしても移動できます。',group:(lineMode==='seg'?'席と席のすき間をタップすると、その1マス分だけ区切り線を引いたり消したりできます。':'席と席のすき間をタップすると、その列（または行）全体に区切り線を引いたり消したりできます。')+'席をタップすると、その班の番号を付けられます。',lock:'席をタップすると固定／解除。固定した席はランダム席替えで動きません。',off:'席をタップすると「使わない席」に切り替わります。座っていた生徒は未配置に戻ります。'}[mode];
   $('#sampleNote').hidden=!st.sample;
 }
 
@@ -340,6 +369,7 @@ function drop(a,b){
   const el=document.querySelector(`.seat[data-k="${b.k}"]`);if(el)el.classList.add('flash');
 }
 function tap(p){
+  if(p.t==='seat'&&mode==='group'){openGroupEdit(p.k);return}
   if(p.t==='seat'&&mode==='lock'){if(st.off[p.k])return;snap();st.locked[p.k]?delete st.locked[p.k]:st.locked[p.k]=1;return commit()}
   if(p.t==='seat'&&mode==='off'){snap();if(st.off[p.k])delete st.off[p.k];else{st.off[p.k]=1;delete st.seats[p.k];delete st.locked[p.k]}return commit()}
   if(!sel){if(idAt(p)){sel=p;render()}return}
@@ -409,10 +439,39 @@ document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
   for(const k in st.walls){const [r,c,o]=k.split(',');if(+r>=st.rows||+c>=st.cols||(o==='v'&&+c>=st.cols-1)||(o==='h'&&+r>=st.rows-1))delete st.walls[k]}
   commit();
 });
-$('#view').onclick=e=>{const b=e.target.closest('[data-v]');if(b){st.view=b.dataset.v;save();render()}};
+// 視点の切り替え：席が反対側へ移動するアニメーション
+function flip(update){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return update();
+  const first={};document.querySelectorAll('#grid .seat[data-k]').forEach(e=>first[e.dataset.k]=e.getBoundingClientRect());
+  const fx=['#room .chalk','#room .desk'].map(q=>[q,document.querySelector(q).getBoundingClientRect()]);
+  update();
+  const ease='cubic-bezier(.25,.8,.25,1)';
+  document.querySelectorAll('#grid .seat[data-k]').forEach(e=>{const f=first[e.dataset.k];if(!f)return;const l=e.getBoundingClientRect(),dx=f.left-l.left,dy=f.top-l.top;if(!dx&&!dy)return;
+    const d=Math.min(Math.hypot(dx,dy)/6,160);e.animate([{transform:`translate(${dx}px,${dy}px)`,zIndex:2},{transform:'none',zIndex:2}],{duration:650,easing:ease,delay:d})});
+  fx.forEach(([q,f])=>{const e=document.querySelector(q),dy=f.top-e.getBoundingClientRect().top;if(dy)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:650,easing:ease})});
+  document.querySelectorAll('#grid .vg,#grid .hg,#grid .xg').forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:300,delay:700,fill:'backwards'}));
+}
+$('#view').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===st.view)return;flip(()=>{st.view=b.dataset.v;sel=null;save();render()})};
 $('#mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;sel=null;render()}};
 $('#lineMode').onclick=e=>{const b=e.target.closest('[data-l]');if(b){lineMode=b.dataset.l;render()}};
-$('#wallClear').onclick=e=>twice(e.currentTarget,'区切りを全部消す',()=>{snap();st.walls={};commit();toast('区切りを消しました')});
+$('#wallClear').onclick=e=>twice(e.currentTarget,'区切りを全部消す',()=>{snap();st.walls={};st.gnames={};commit();toast('区切りを消しました')});
+$('#gRenum').onclick=e=>twice(e.currentTarget,'班の番号を自動に戻す',()=>{snap();st.gnames={};commit();toast('班の番号を自動の番号に戻しました')});
+let gEditAnchor=null;
+function openGroupEdit(k){
+  const GM=groupMap(),n=GM.map[k];
+  if(!n){toast(GM.count?'この席は班に入っていません':'先に、席と席のすき間をタップして班の区切りを作ってください');return}
+  gEditAnchor=GM.anc[n];const cnt=Object.values(GM.map).filter(x=>x===n).length;
+  $('#gmInfo').textContent=`この班の席は ${cnt} 席です（今の表示：${GM.lab[n]}班）`;
+  $('#gmIn').value=GM.lab[n];$('#gModal').hidden=false;setTimeout(()=>{$('#gmIn').focus();$('#gmIn').select()},30);
+}
+const closeG=()=>{$('#gModal').hidden=true;gEditAnchor=null};
+$('#gmOk').onclick=()=>{if(!gEditAnchor)return closeG();const v=$('#gmIn').value.trim().replace(/班$/,'');snap();if(v)st.gnames[gEditAnchor]=v;else delete st.gnames[gEditAnchor];closeG();commit()};
+$('#gmAuto').onclick=()=>{if(gEditAnchor){snap();delete st.gnames[gEditAnchor];commit()}closeG()};
+$('#gmCancel').onclick=closeG;
+$('#gModal').addEventListener('click',e=>{if(e.target.id==='gModal')closeG()});
+$('#gmIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gmOk').click();if(e.key==='Escape')closeG()});
+// リセットメニュー：外をクリックしたら閉じる
+document.addEventListener('click',e=>{const m=$('#resetMenu');if(m.open&&!m.contains(e.target))m.open=false});
 $('#oDir').onchange=e=>{st.order.dir=e.target.value;save()};
 $('#oFrom').onchange=e=>{st.order.from=e.target.value;save()};
 $('#alt').onchange=e=>{st.alt=e.target.checked;save()};
@@ -447,8 +506,8 @@ $('#order').onclick=()=>{
   ps.forEach((s,i)=>{if(free[i])st.seats[free[i]]=s.id});sel=null;commit();deal();
   toast(`出席番号順（${st.order.dir==='col'?'縦':'横'}・${st.order.from==='right'?'右':'左'}から）に並べました`);
 };
-$('#resetRules').onclick=e=>twice(e.currentTarget,'区切り・固定などを解除',()=>{snap();st.walls={};st.off={};st.locked={};sel=null;commit();toast('班の区切り・使わない席・固定をすべて解除しました（名簿と席はそのままです）')});
-$('#clear').onclick=()=>{snap();for(const k in st.seats)if(!st.locked[k])delete st.seats[k];sel=null;commit()};
+$('#resetRules').onclick=e=>twice(e.currentTarget,'区切り・固定などを解除',()=>{snap();st.walls={};st.gnames={};st.off={};st.locked={};sel=null;$('#resetMenu').open=false;commit();toast('班の区切り・使わない席・固定をすべて解除しました（名簿と席はそのままです）')});
+$('#clear').onclick=e=>twice(e.currentTarget,'全員を席から外す',()=>{snap();for(const k in st.seats)if(!st.locked[k])delete st.seats[k];sel=null;$('#resetMenu').open=false;commit();toast('全員を席から外しました（固定した席はそのままです）')});
 
 /* ---- roster ---- */
 const rl=$('#rlist');
@@ -559,7 +618,7 @@ async function boardPng(){
   const txt=(t,X,Y,font,color,al)=>{g.font=font;g.fillStyle=color;g.textAlign=al||'left';g.fillText(t,X,Y)};
   const rr=(X,Y,w,h,r,fill)=>{g.beginPath();g.roundRect(X,Y,w,h,r);g.fillStyle=fill;g.fill()};
   txt(`${cls()} 座席表`.trim(),PAD,PAD+34,`900 32px ${F}`,'#17201b');
-  txt(`${viewText(T)}　${today()}`,PAD,PAD+64,`500 16px ${F}`,'#5b6861');
+  txt(today(),PAD,PAD+64,`500 16px ${F}`,'#5b6861');
   const L=cx[0],Rt=cx[C-1]+SW,mid=(L+Rt)/2;
   rr(L,boardY,Rt-L,BH,12,'#1f4a37');txt('黒　板',mid,boardY+BH/2+8,`700 22px ${F}`,'#f5f2e8','center');
   const dw=Math.min(200,(Rt-L)*.3);rr(mid-dw/2,deskY,dw,DH,8,'#c9a77c');txt('教卓',mid,deskY+DH/2+5,`700 15px ${F}`,'#3d2c18','center');
@@ -585,28 +644,40 @@ async function boardPng(){
       let nm=s.name;while(g.measureText(nm).width>SW-18&&nm.length>2)nm=nm.slice(0,-2)+'…';
       txt(nm,X+SW/2,Y+SH/2+fs*.38+6,`700 ${fs}px ${F}`,'#17201b','center');
     }
-    const gn=GM.map[k];if(gn&&!seen.has(gn)){seen.add(gn);txt(gn+'班',X+SW-9,Y+SH-8,`900 12px ${F}`,'#1f4a37','right')}
+    const gn=GM.map[k];if(gn&&!seen.has(gn)){seen.add(gn);txt(GM.lab[gn]+'班',X+SW-9,Y+SH-8,`900 12px ${F}`,'#1f4a37','right')}
   }
   let lx=PAD;
   [['#2a5cc4',`男子 ${cntG('m')}名`],['#cf3863',`女子 ${cntG('f')}名`]].forEach(([c,t])=>{rr(lx,legY-13,14,14,3,c);txt(t,lx+20,legY,`500 15px ${F}`,'#5b6861');lx+=20+g.measureText(t).width+24});
   txt(`計 ${st.students.length}名`,lx,legY,`500 15px ${F}`,'#5b6861');
   return cv.toDataURL('image/png');
 }
-function sheetModel(){
-  const C=st.cols,R=st.rows,T=st.view==='teacher',ids=byId(),GM=groupMap(),DW=dispWalls(),rows=[];
+function sheetModel(T){
+  const C=st.cols,R=st.rows,ids=byId(),GM=groupMap(),DW=dispWalls(T),rows=[];
   for(let dr=0;dr<R;dr++){const row=[];for(let dc=0;dc<C;dc++){
     const r=T?R-1-dr:dr,c=T?C-1-dc:dc,k=r+','+c;if(st.off[k]){row.push({off:true});continue}
-    const s=ids[st.seats[k]];row.push(s?{no:String(s.no),name:s.name,g:s.g,group:GM.map[k]||0,locked:!!st.locked[k]}:{});
+    const s=ids[st.seats[k]],gn=GM.map[k];row.push(s?{no:String(s.no),name:s.name,g:s.g,group:gn?GM.lab[gn]:'',locked:!!st.locked[k]}:{});
   }rows.push(row)}
-  const vwall=DW.v.map(row=>row.map(w=>w.on)),hwall=DW.h.map(row=>row.map(w=>w.on));
-  const where={};for(const k in st.seats)if(!st.off[k])where[st.seats[k]]=k;
+  return{teacher:T,rows,vwall:DW.v.map(row=>row.map(w=>w.on)),hwall:DW.h.map(row=>row.map(w=>w.on))};
+}
+// Excel用のUDデジタル教科書体（Windowsの版によって名前が違うため、入っている方を使う）
+function udFont(){
+  const cands=[['UD デジタル 教科書体 N','UD デジタル 教科書体 N',true],['UD デジタル 教科書体 N-R','UD デジタル 教科書体 N-B',false],['UD Digi Kyokasho N-R','UD Digi Kyokasho N-B',false]];
+  const c=document.createElement('canvas').getContext('2d'),t='あいう永ABCabc123';
+  const w=f=>{c.font=`40px ${f}`;return c.measureText(t).width};
+  for(const [r,b,flag] of cands){if(['monospace','serif','sans-serif'].some(base=>w(`"${r}",${base}`)!==w(base)))return{r,b,boldFlag:flag}}
+  return{r:'UD デジタル 教科書体 N-R',b:'UD デジタル 教科書体 N-B',boldFlag:false};
+}
+function xlsxModel(){
+  const GM=groupMap(),where={};for(const k in st.seats)if(!st.off[k])where[st.seats[k]]=k;
   const GJ={m:'男',f:'女',x:''};
-  const list=st.students.slice().sort((a,b)=>a.no-b.no).map(s=>{const k=where[s.id];if(!k)return{no:s.no,name:s.name,g:GJ[s.g],group:'',front:'未配置',left:'',locked:''};const [r,c]=k.split(',').map(Number);return{no:s.no,name:s.name,g:GJ[s.g],group:GM.map[k]||'',front:r+1,left:c+1,locked:st.locked[k]?'○':''}});
-  return{title:`${cls()} 座席表`.trim(),subtitle:`${viewText(T)}　作成日：${today()}`,teacher:T,rows,vwall,hwall,list,legend:`男子 ${cntG('m')}名・女子 ${cntG('f')}名・計 ${st.students.length}名`};
+  const list=st.students.slice().sort((a,b)=>a.no-b.no).map(s=>{const k=where[s.id];if(!k)return{no:s.no,name:s.name,g:GJ[s.g],group:'',front:'未配置',left:'',locked:''};const [r,c]=k.split(',').map(Number),gn=GM.map[k];return{no:s.no,name:s.name,g:GJ[s.g],group:gn?GM.lab[gn]:'',front:r+1,left:c+1,locked:st.locked[k]?'○':''}});
+  return{title:`${cls()} 座席表`.trim(),subtitle:`作成日：${today()}`,font:udFont(),
+    sheets:[{name:'生徒用',...sheetModel(false)},{name:'教員用',...sheetModel(true)}],
+    list,legend:`男子 ${cntG('m')}名・女子 ${cntG('f')}名・計 ${st.students.length}名`};
 }
 if(desk){
   $('#toPng').onclick=async()=>{try{const p=await desk.savePng(baseName(),await boardPng());if(p)toast('画像を保存しました')}catch(e){toast('画像を保存できませんでした')}};
-  $('#toXlsx').onclick=async()=>{try{const p=await desk.saveXlsx(baseName(),sheetModel());if(p)toast('Excelファイルを保存しました')}catch(e){toast('Excelファイルを保存できませんでした（同じファイルをExcelで開いていないか確認してください）')}};
+  $('#toXlsx').onclick=async()=>{try{const p=await desk.saveXlsx(baseName(),xlsxModel());if(p)toast('Excelファイルを保存しました')}catch(e){toast('Excelファイルを保存できませんでした（同じファイルをExcelで開いていないか確認してください）')}};
   $('#fExp').onclick=async()=>{try{const p=await desk.saveJson(`${cls()||'クラス'}_席替えデータ_${stamp()}`,storeText());if(p)toast('書き出しました')}catch(e){toast('書き出せませんでした')}};
   $('#fImp').onclick=async()=>{
     const t=await desk.openJson();if(!t)return;
