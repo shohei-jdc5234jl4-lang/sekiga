@@ -288,7 +288,7 @@ function dispWalls(T=st.view==='teacher'){
 const desk=window.desk||null;if(desk)document.documentElement.classList.add('is-app');
 let st,patterns=[],openPid=null;
 try{const o=JSON.parse(localStorage.getItem(KEY));st=valid(o)?fix(o):fresh();const ps=JSON.parse(localStorage.getItem(KEY+'-patterns'));if(Array.isArray(ps))patterns=ps}catch(e){st=st||fresh()}
-let mode='move',sel=null,hist=[],drag=null,armed=null,lineMode='seg';
+let mode='move',sel=null,hist=[],armed=null,lineMode='seg';
 const TKEY='sekigae-theme';let theme='light';try{theme=localStorage.getItem(TKEY)||'light'}catch(e){}
 function applyTheme(){document.documentElement.dataset.theme=theme;document.querySelectorAll('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.t===theme));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'#15191b':'#1f4a37'}
 applyTheme();
@@ -384,35 +384,46 @@ function targetAt(x,y){
   const t=el.closest('#tray');if(t)return{t:'tray',el:t};
   return null;
 }
+// 複数の指（複数の人）が同時に動かしても、1本ずつ別々に扱う
+const drags=new Map();
+const sameSrc=(a,b)=>a.t===b.t&&(a.t==='seat'?a.k===b.k:a.id===b.id);
 document.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
   const el=e.target.closest('.seat[data-k],.chip[data-id]');if(!el)return;
   const src=el.dataset.k?{t:'seat',k:el.dataset.k}:{t:'tray',id:el.dataset.id};
-  drag={src,x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null};
+  for(const d of drags.values())if(sameSrc(d.src,src))return; // 同じ生徒をほかの指が持っているときは無視
+  drags.set(e.pointerId,{src,startId:idAt(src),x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null});
 });
 document.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  if(!drag.moved){
-    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
-    const id=idAt(drag.src);if(!id||mode==='lock'||mode==='off'){drag=null;return}
-    const s=byId()[id];drag.moved=true;sel=null;
-    const gh=document.createElement('div');gh.className='ghost '+s.g;gh.textContent=s.name;document.body.appendChild(gh);drag.ghost=gh;
+  const d=drags.get(e.pointerId);if(!d)return;
+  if(!d.moved){
+    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
+    const id=idAt(d.src);if(!id||id!==d.startId||mode==='lock'||mode==='off'){drags.delete(e.pointerId);return}
+    const s=byId()[id];d.moved=true;sel=null;
+    const gh=document.createElement('div');gh.className='ghost '+s.g;gh.textContent=s.name;document.body.appendChild(gh);d.ghost=gh;
   }
   e.preventDefault();
-  drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+  d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';
   const t=targetAt(e.clientX,e.clientY);
-  if(drag.over&&(!t||drag.over!==t.el))drag.over.classList.remove('over');
-  if(t&&!(t.t==='seat'&&st.off[t.k])){t.el.classList.add('over');drag.over=t.el}else drag.over=null;
+  if(d.over&&(!t||d.over!==t.el))d.over.classList.remove('over');
+  if(t&&!(t.t==='seat'&&st.off[t.k])){t.el.classList.add('over');d.over=t.el}else d.over=null;
 },{passive:false});
 function endDrag(e,cancel){
-  if(!drag)return;const d=drag;drag=null;
+  const d=drags.get(e.pointerId);if(!d)return;drags.delete(e.pointerId);
   if(d.ghost)d.ghost.remove();if(d.over)d.over.classList.remove('over');
   if(cancel)return render();
-  if(d.moved){const t=targetAt(e.clientX,e.clientY);if(t)drop(d.src,t);else render()}
+  if(d.moved){
+    if(idAt(d.src)!==d.startId){toast('ほかの人が先に動かしたため、移動をやめました');return render()}
+    const t=targetAt(e.clientX,e.clientY);if(t)drop(d.src,t);else render();
+  }
   else tap(d.src);
 }
 document.addEventListener('pointerup',e=>endDrag(e,false));
 document.addEventListener('pointercancel',e=>endDrag(e,true));
+// 画面の外に指が出た・アプリが裏に回ったなどで取り残された名前を片付ける
+function cancelAllDrags(){for(const [id,d] of drags){if(d.ghost)d.ghost.remove();if(d.over)d.over.classList.remove('over')}drags.clear();document.querySelectorAll('.ghost').forEach(g=>g.remove());render()}
+window.addEventListener('blur',cancelAllDrags);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAllDrags()});
 $('#tray').addEventListener('click',e=>{if(!e.target.closest('.chip')&&sel&&sel.t==='seat'){const a=sel;sel=null;drop(a,{t:'tray'});render()}});
 // 班の区切り：押したままなぞると続けて引ける（線の上から始めると消しゴム）
 let wdrag=null;
@@ -426,16 +437,16 @@ function applyWall(k){
 $('#grid').addEventListener('pointerdown',e=>{
   if(mode!=='group'||e.button>0)return;const el=e.target.closest('[data-w]');if(!el)return;
   e.preventDefault();snap();const k=el.dataset.w;
-  wdrag={on:!st.walls[k],done:new Set(),x:e.clientX,y:e.clientY};applyWall(k);render();
+  if(wdrag)return;wdrag={pid:e.pointerId,on:!st.walls[k],done:new Set(),x:e.clientX,y:e.clientY};applyWall(k);render();
 });
 document.addEventListener('pointermove',e=>{
-  if(!wdrag)return;e.preventDefault();
+  if(!wdrag||e.pointerId!==wdrag.pid)return;e.preventDefault();
   const dx=e.clientX-wdrag.x,dy=e.clientY-wdrag.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/5));let ch=false;
   for(let i=1;i<=n;i++){const el=document.elementFromPoint(wdrag.x+dx*i/n,wdrag.y+dy*i/n),w=el&&el.closest('#grid [data-w]');if(w&&applyWall(w.dataset.w))ch=true}
   wdrag.x=e.clientX;wdrag.y=e.clientY;if(ch)render();
 },{passive:false});
-const endW=()=>{if(!wdrag)return;wdrag=null;commit()};
-document.addEventListener('pointerup',endW);document.addEventListener('pointercancel',endW);
+const endW=e=>{if(!wdrag||(e&&e.pointerId!==undefined&&e.pointerId!==wdrag.pid))return;wdrag=null;commit()};
+document.addEventListener('pointerup',endW);document.addEventListener('pointercancel',endW);window.addEventListener('blur',()=>endW())
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sel){sel=null;render()}
   if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.target.closest('input,textarea')){e.preventDefault();undo()}
