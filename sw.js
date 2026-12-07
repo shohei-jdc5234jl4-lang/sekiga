@@ -1,6 +1,6 @@
 // 席替えボード Service Worker
 // 更新したときは VERSION の数字を上げると、端末側のキャッシュが入れ替わります。
-const VERSION = 'sekigae-v7';
+const VERSION = 'sekigae-v8';
 const CORE = [
   './',
   './index.html',
@@ -32,8 +32,8 @@ self.addEventListener('fetch', e => {
   // ページ本体：ネットにつながれば最新を取得、つながらなければ保存版で起動
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
+      fetch(req, { cache: 'no-store' })
+        .then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); } return res; })
         .catch(() => caches.match('./index.html'))
     );
     return;

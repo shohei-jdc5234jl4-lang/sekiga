@@ -135,6 +135,7 @@ textarea{height:130px;padding:10px;resize:vertical;line-height:1.5}
 .pinfo{display:flex;flex-direction:column;flex:1 1 220px}.pinfo b{font-size:17px}.pinfo small{color:var(--mute);font-size:13px}
 .pbtn{display:flex;flex-wrap:wrap;gap:6px}.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
 .savestat{font-size:14px;font-weight:700;color:var(--gl);margin:0 0 4px}.savestat.err{color:var(--f)}
+.ver{text-align:center;margin:0 0 28px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1}
 @media(max-width:860px){.panels{grid-template-columns:minmax(0,1fr)}}
@@ -231,6 +232,7 @@ textarea{height:130px;padding:10px;resize:vertical;line-height:1.5}
       <div class="seg" id="theme" role="group" aria-label="画面の色"><button data-t="light">ライト</button><button data-t="dark">ダーク</button><button data-t="auto">自動</button></div>
     </section>
   </div>
+  <p class="note ver" id="ver">席替えボード ver.1.2.2</p>
 </div>
 <div class="modal" id="gModal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="gmTitle">
   <h2 id="gmTitle">班の番号</h2><p class="note" id="gmInfo"></p>
@@ -715,7 +717,16 @@ if(desk){
 }
 
 render();renderRoster();renderPats();
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}if(desk){
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;save();location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const chk=()=>reg.update().catch(()=>{});chk();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+    setInterval(chk,30*60*1000);
+  }).catch(()=>{});
+}
+if(desk){
   desk.loadStore().then(({data})=>{
     if(data&&valid(data.current)){st=fix(data.current);patterns=Array.isArray(data.patterns)?data.patterns:[]}
     ready=true;hist=[];sel=null;render();renderRoster();renderPats();save();
