@@ -9,20 +9,24 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="席替え">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="fonts/zen-maru-gothic.css">
 <style>
 /* VOICE: 教室の道具。落ち着いて、きびきび、迷わない
    IDEA: 教室前方の黒板と、机を並べた座席表の掲示物
    PICTURE: 座席グリッドそのもの。黒板帯＋教卓＋机カード
    COLOUR/TYPE: 白地・黒板の深緑・男子は藍・女子は紅・選択はチョーク黄 / Zen Maru Gothic
    LAYOUT: 小さな見出しと操作 → 盤面 → 未配置トレイ → 名簿・保存 */
+/* 古いブラウザ用の色（light-dark() が使えない場合） */
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17201b;--mute:#5b6861;--line:#d9e0db;--board:#1f4a37;--gl:#1f4a37;--m:#2a5cc4;--mbg:#e6eefd;--f:#cf3863;--fbg:#fde7ee;--x:#66716b;--xbg:#eceeec;--chalk:#f5f2e8;--sel:#f0bd22}
+:root[data-theme=dark]{--bg:#15191b;--card:#20272a;--ink:#f3f6f4;--mute:#bac5bf;--line:#46524c;--board:#1d4433;--gl:#9fd3b6;--m:#a9c6ff;--mbg:#28477e;--f:#ffb0c6;--fbg:#74304a;--x:#c4ccc7;--xbg:#353d3a}
+@supports (color:light-dark(#000,#fff)){
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f6f3,#15191b);--card:light-dark(#fff,#20272a);--ink:light-dark(#17201b,#f3f6f4);--mute:light-dark(#5b6861,#bac5bf);--line:light-dark(#d9e0db,#46524c);
 --board:light-dark(#1f4a37,#1d4433);--chalk:#f5f2e8;--gl:light-dark(#1f4a37,#9fd3b6);
 --m:light-dark(#2a5cc4,#a9c6ff);--mbg:light-dark(#e6eefd,#28477e);
 --f:light-dark(#cf3863,#ffb0c6);--fbg:light-dark(#fde7ee,#74304a);
 --x:light-dark(#66716b,#c4ccc7);--xbg:light-dark(#eceeec,#353d3a);--sel:#f0bd22}
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .tops{display:flex;flex-wrap:wrap;gap:8px}
 *{box-sizing:border-box;min-width:0}
@@ -33,7 +37,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px)}
 .top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:18px 0 8px}
-h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:900;letter-spacing:.02em}
+h1{margin:0;font-size:34px;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:900;letter-spacing:.02em}
 .ttl{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .cls{border:0;border-bottom:2px dashed var(--line);background:none;font-size:17px;font-weight:700;width:11em;padding:2px 0}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
@@ -50,17 +54,17 @@ h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:900;lett
 .chk{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:700;padding:0 4px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--board)}
 .hint{font-size:14px;color:var(--mute);margin:2px 0 8px;min-height:1.5em}
-.room{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(10px,2vw,22px);display:flex;flex-direction:column;gap:12px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;padding:clamp(10px,2vw,22px);display:flex;flex-direction:column;gap:12px}
 .room.teacher{flex-direction:column-reverse}
 .chalk{background:var(--board);color:var(--chalk);border-radius:12px;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;gap:10px;box-shadow:inset 0 -7px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.08)}
-.chalk strong{font-size:clamp(16px,2.4vw,20px);letter-spacing:.08em}
+.chalk strong{font-size:20px;font-size:clamp(16px,2.4vw,20px);letter-spacing:.08em}
 .chalk small{font-size:13px;opacity:.8}
-.desk{align-self:center;width:min(30%,180px);height:30px;border-radius:8px;background:light-dark(#c9a77c,#5c4a33);color:light-dark(#3d2c18,#f0e2cc);display:grid;place-items:center;font-size:13px;font-weight:700;box-shadow:0 4px 0 light-dark(#a8875e,#3f3222)}
+.desk{align-self:center;width:min(30%,180px);height:30px;border-radius:8px;background:#c9a77c;background:light-dark(#c9a77c,#5c4a33);color:#3d2c18;color:light-dark(#3d2c18,#f0e2cc);display:grid;place-items:center;font-size:13px;font-weight:700;box-shadow:0 4px 0 light-dark(#a8875e,#3f3222)}
 .grid{display:grid;align-items:stretch}
-.seat{position:relative;min-height:clamp(58px,9vw,78px);border-radius:12px;border:2px solid transparent;background:var(--xbg);display:flex;align-items:center;justify-content:center;padding:14px 4px 6px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.seat{position:relative;min-height:78px;min-height:clamp(58px,9vw,78px);border-radius:12px;border:2px solid transparent;background:var(--xbg);display:flex;align-items:center;justify-content:center;padding:14px 4px 6px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 0 rgba(0,0,0,.06)}
 .seat.m{background:var(--mbg);border-color:color-mix(in srgb,var(--m) 30%,transparent)}
 .seat.f{background:var(--fbg);border-color:color-mix(in srgb,var(--f) 30%,transparent)}
-.seat .nm{font-weight:700;font-size:clamp(13px,1.8vw,17px);line-height:1.2;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
+.seat .nm{font-weight:700;font-size:17px;font-size:clamp(13px,1.8vw,17px);line-height:1.2;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
 .seat .no{position:absolute;top:3px;left:7px;font-size:12px;font-weight:900;color:var(--x)}
 .seat.m .no{color:var(--m)}.seat.f .no{color:var(--f)}
 .seat.empty{background:transparent;border:2px dashed var(--line);color:var(--mute);cursor:default;box-shadow:none;font-size:13px}
@@ -117,7 +121,7 @@ textarea{height:130px;padding:10px;resize:vertical;line-height:1.5}
 .menu{position:relative}.menu summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer}.menu summary::-webkit-details-marker{display:none}
 .menu .pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px;width:max-content;max-width:min(320px,86vw)}
 .menu .pop .btn{text-align:left;width:100%}.menu .pop .note{margin:2px 4px 0;max-width:260px}
-.modal{position:fixed;inset:0;z-index:70;background:rgba(10,16,13,.45);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:rgba(10,16,13,.45);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
 .mbox{background:var(--card);border-radius:18px;padding:20px;width:min(420px,100%);display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .mbox input{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:20px;font-weight:700}
 .sel{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-weight:700;font-size:15px}
@@ -139,8 +143,25 @@ textarea{height:130px;padding:10px;resize:vertical;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1}
 @media(max-width:860px){.panels{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.chalk small{display:none}.seat{padding:14px 2px 4px}.seat .no{left:5px}.step span{padding-left:8px}.seg button{padding:0 11px}}
+@media(max-width:600px){.chalk small{display:none}.seat{padding:14px 2px 4px}.seat .no{left:5px}.step span{padding-left:8px}.seg button{padding:0 11px}}.diag{margin:12px auto;max-width:1240px;background:#fff4d6;color:#3d2c00;border:2px solid #f0bd22;border-radius:12px;padding:14px 18px;font-size:16px;line-height:1.6}.diag small{display:block;color:#6b5a2a;font-size:13px;margin-top:6px;word-break:break-all}.diag[hidden]{display:none}
 </style></head><body>
+<noscript><div class="diag"><b>JavaScriptがオフになっているため、席替えボードを動かせません。</b><br>学校のパソコンでは、管理の設定でJavaScriptが止められていることがあります。情報担当の方に、このページでJavaScriptを使えるよう相談してください。</div></noscript>
+<div class="diag" id="diag" hidden></div>
+<script>
+/* 起動チェック：本体が動かなかったときに理由を表示する（古いブラウザでも動く書き方） */
+(function(){
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function show(msg){var d=document.getElementById('diag');if(!d)return;d.hidden=false;d.style.display='block';d.innerHTML=msg+'<small>ブラウザの情報：'+esc(navigator.userAgent)+'</small>'}
+  var firstErr='';
+  if(window.addEventListener)window.addEventListener('error',function(e){if(!window.__booted&&!firstErr){firstErr=(e&&e.message)?e.message:'不明なエラー'}});
+  setTimeout(function(){
+    if(window.__booted)return;
+    var ie=!!document.documentMode;
+    if(ie)show('<b>Internet Explorer（またはEdgeのIEモード）で開かれているため動きません。</b><br>Microsoft Edge か Google Chrome の通常の画面で開いてください。アドレスバーの左に「e」のマークが出ている場合はIEモードです。');
+    else show('<b>このブラウザでは席替えボードを起動できませんでした。</b><br>ブラウザが古いか、学校の設定で一部の機能が止められている可能性があります。この表示を画面ごと撮影して送ってください。'+(firstErr?'<br>エラーの内容：'+esc(firstErr):''));
+  },4000);
+})();
+</script>
 <div class="wrap">
   <header class="top">
     <div class="ttl"><h1>席替えボード</h1><input class="cls" id="cls" aria-label="クラス名" placeholder="クラス名"></div>
@@ -232,7 +253,7 @@ textarea{height:130px;padding:10px;resize:vertical;line-height:1.5}
       <div class="seg" id="theme" role="group" aria-label="画面の色"><button data-t="light">ライト</button><button data-t="dark">ダーク</button><button data-t="auto">自動</button></div>
     </section>
   </div>
-  <p class="note ver" id="ver">席替えボード ver.1.2.2</p>
+  <p class="note ver" id="ver">席替えボード ver.1.3.0</p>
 </div>
 <div class="modal" id="gModal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="gmTitle">
   <h2 id="gmTitle">班の番号</h2><p class="note" id="gmInfo"></p>
@@ -304,7 +325,7 @@ const save=()=>{
   if(desk&&ready)desk.saveStore(storeText()).then(()=>stat('自動保存しました　'+hm()),()=>stat('保存に失敗しました。「ファイルに書き出す」でバックアップを取ってください',1));
 };
 const snap=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()};
-const byId=()=>Object.fromEntries(st.students.map(s=>[s.id,s]));
+const byId=()=>{const o={};st.students.forEach(s=>{o[s.id]=s});return o};
 const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1600)};
 function commit(roster){save();render();if(roster)renderRoster()}
 
@@ -567,14 +588,14 @@ function parse(text){
       else if(/^(女|女子|女性|f|F|female)$/.test(x))g='f';
       else nm.push(x);
     }
-    if(!nm.length)continue;out.push({no:no??n++,name:nm.join(' '),g});
+    if(!nm.length)continue;out.push({no:no!==null&&no!==undefined?no:n++,name:nm.join(' '),g});
   }
   return out;
 }
 function bulk(replace){
   const list=parse($('#bulk').value);if(!list.length)return toast('読み取れる行がありませんでした');
   snap();if(replace){st.students=[];st.seats={};st.locked={};st.seq=0}
-  list.forEach(p=>st.students.push({id:newId(),...p}));st.sample=false;$('#bulk').value='';
+  list.forEach(p=>st.students.push(Object.assign({id:newId()},p)));st.sample=false;$('#bulk').value='';
   commit(true);toast(list.length+'名を'+(replace?'登録':'追加')+'しました');
 }
 $('#bAdd').onclick=()=>bulk(false);
@@ -698,7 +719,7 @@ function xlsxModel(){
   const GJ={m:'男',f:'女',x:''};
   const list=st.students.slice().sort((a,b)=>a.no-b.no).map(s=>{const k=where[s.id];if(!k)return{no:s.no,name:s.name,g:GJ[s.g],group:'',front:'未配置',left:'',locked:''};const [r,c]=k.split(',').map(Number),gn=GM.map[k];return{no:s.no,name:s.name,g:GJ[s.g],group:gn?GM.lab[gn]:'',front:r+1,left:c+1,locked:st.locked[k]?'○':''}});
   return{title:`${cls()} 座席表`.trim(),subtitle:`作成日：${today()}`,font:udFont(),
-    sheets:[{name:'生徒用',...sheetModel(false)},{name:'教員用',...sheetModel(true)}],
+    sheets:[Object.assign({name:'生徒用'},sheetModel(false)),Object.assign({name:'教員用'},sheetModel(true))],
     list,legend:`男子 ${cntG('m')}名・女子 ${cntG('f')}名・計 ${st.students.length}名`};
 }
 if(desk){
@@ -726,6 +747,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     setInterval(chk,30*60*1000);
   }).catch(()=>{});
 }
+window.__booted=true;
 if(desk){
   desk.loadStore().then(({data})=>{
     if(data&&valid(data.current)){st=fix(data.current);patterns=Array.isArray(data.patterns)?data.patterns:[]}
